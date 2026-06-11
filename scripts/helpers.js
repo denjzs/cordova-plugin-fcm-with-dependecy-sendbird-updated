@@ -72,7 +72,7 @@ exports.execute = function (command, args) {
     return new Promise(function (resolve, reject) {
         try {
             const spawn = require('child_process').spawn;
-            const child = spawn(command, args);
+            const child = spawn(command, args, { shell: true });
             const stdout = [];
             child.stdout.on('data', function (buffer) {
                 const lines = buffer.toString().split('\n');
