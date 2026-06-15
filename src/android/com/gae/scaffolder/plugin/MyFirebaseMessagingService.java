@@ -41,7 +41,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         if (isSendbirdCall) {
             Log.d(TAG, "Sendbird call FCM data message received");
             if (!SendbirdCallNotificationHelper.isAppInForeground(this)) {
-                SendbirdCallNotificationHelper.showIncomingCallNotification(this, fcmData);
+                SendbirdCallNotificationHelper.handleSendbirdCallNotification(this, fcmData);
             }
         } else if (fcmData != null && !fcmData.isEmpty() && !SendbirdCallNotificationHelper.isAppInForeground(this)) {
             Log.d(TAG, "FCM data message (unknown shape); not showing call notification");

@@ -61,6 +61,23 @@ public final class SendbirdCallNotificationHelper {
         return false;
     }
 
+    static void handleSendbirdCallNotification(Context context, Map<String, String> fcmData) {
+        String commandType = getCommandType(fcmData);
+        Log.d(TAG, "Sendbird call command type: " + commandType);
+
+        if ("dial".equals(commandType)) {
+            showIncomingCallNotification(context, fcmData);
+            return;
+        }
+
+        if ("cancel".equals(commandType) || "end".equals(commandType)) {
+            cancelIncomingCallNotification(context);
+            return;
+        }
+
+        Log.d(TAG, "Sendbird call command ignored for notification");
+    }
+
     static void showIncomingCallNotification(Context context, Map<String, String> fcmData) {
         if (context == null || fcmData == null) {
             return;
@@ -121,6 +138,39 @@ public final class SendbirdCallNotificationHelper {
         } catch (Exception e) {
             Log.e(TAG, "Failed to show Sendbird call notification: " + e.getMessage());
         }
+    }
+
+    private static void cancelIncomingCallNotification(Context context) {
+        if (context == null) {
+            return;
+        }
+
+        NotificationManager notificationManager =
+            (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager != null) {
+            notificationManager.cancel(NOTIFICATION_ID);
+            Log.d(TAG, "Sendbird incoming call notification cancelled");
+        }
+    }
+
+    private static String getCommandType(Map<String, String> fcmData) {
+        if (fcmData == null || !fcmData.containsKey("sendbird_call")) {
+            return "";
+        }
+
+        try {
+            JSONObject root = new JSONObject(fcmData.get("sendbird_call"));
+            if (root.has("command")) {
+                JSONObject command = root.getJSONObject("command");
+                if (command.has("type") && !command.isNull("type")) {
+                    return command.getString("type");
+                }
+            }
+        } catch (Exception e) {
+            Log.d(TAG, "Could not parse Sendbird command type: " + e.getMessage());
+        }
+
+        return "";
     }
 
     private static String[] parseCallerFromPayload(Map<String, String> fcmData) {
